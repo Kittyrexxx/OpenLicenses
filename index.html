@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenLicenses</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            logo: ['League Spartan', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#F6F5F0] text-[#1C1B18] min-h-screen antialiased selection:bg-[#E2DFD3] selection:text-[#1C1B18]">
+  <!-- Header -->
+  <header class="border-b border-[#DFDCD3] bg-[#F6F5F0]/95 backdrop-blur-sm sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-baseline gap-3">
+        <a href="#" class="font-logo text-2xl font-bold tracking-tight text-[#1C1B18]">OpenLicenses</a>
+        <span class="text-xs text-[#726E65] font-mono" id="licenseCount">0 entries</span>
+      </div>
+      <button onclick="openPrModal()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-[#C9C5B8] bg-[#FCFBF8] hover:bg-[#EDEBE3] text-[#1C1B18] text-xs font-medium transition">
+        <svg class="w-3.5 h-3.5 text-[#57544C]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.03 11.03 0 015.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.55A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        Submit a PR
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-5 py-10 sm:py-14 space-y-8">
+    <!-- Intro -->
+    <section class="max-w-2xl space-y-2.5">
+      <h1 class="font-serif text-3xl sm:text-4xl font-normal leading-tight text-[#1C1B18]">
+        A clean, readable directory of open software and content licenses.
+      </h1>
+      <p class="text-[#59564E] text-sm sm:text-base leading-relaxed">
+        Click any entry to read and copy the full license text offline. Missing a license or want to add a custom one? Open a pull request on GitHub.
+      </p>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between border-b border-[#DFDCD3] pb-4">
+        <div class="relative flex-1 max-w-sm">
+          <svg class="w-4 h-4 text-[#878379] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search licenses..." class="w-full pl-9 pr-3 py-2 rounded-md bg-[#FCFBF8] border border-[#D4D0C5] focus:border-[#726E65] focus:outline-none text-sm text-[#1C1B18] placeholder-[#949086] transition"/>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="categoryFilters">
+          <button data-cat="All" class="cat-btn px-3 py-1.5 rounded-md text-xs font-medium bg-[#1C1B18] text-[#F6F5F0] transition">All</button>
+          <button data-cat="Permissive" class="cat-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#59564E] hover:bg-[#EAE7DE] transition">Permissive</button>
+          <button data-cat="Copyleft" class="cat-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#59564E] hover:bg-[#EAE7DE] transition">Copyleft</button>
+          <button data-cat="Creative Commons" class="cat-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#59564E] hover:bg-[#EAE7DE] transition">Creative Commons</button>
+          <button data-cat="Public Domain" class="cat-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#59564E] hover:bg-[#EAE7DE] transition">Public Domain</button>
+        </div>
+      </div>
+
+      <!-- Ruled Editorial Directory -->
+      <div id="licenseList" class="divide-y divide-[#DFDCD3] border-b border-[#DFDCD3]"></div>
+      <div id="emptyState" class="hidden py-12 text-center text-sm text-[#726E65]">
+        No matching licenses. <button onclick="openPrModal()" class="underline text-[#1C1B18]">Submit a PR to add it</button>.
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-4 pb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#726E65]">
+      <p>OpenLicenses — community maintained, not legal advice.</p>
+      <button onclick="openPrModal()" class="underline underline-offset-4 hover:text-[#1C1B18]">Contribute on GitHub</button>
+    </footer>
+  </main>
+
+  <!-- License Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1B18]/45 backdrop-blur-[2px] p-4">
+    <div class="w-full max-w-2xl rounded-lg border border-[#D4D0C5] bg-[#FCFBF8] shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-4 p-6 border-b border-[#DFDCD3]">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span id="mCat" class="text-xs px-2 py-0.5 rounded bg-[#EDEBE3] text-[#3B3934] font-medium"></span>
+            <span id="mYear" class="text-xs text-[#726E65] font-mono"></span>
+          </div>
+          <h2 id="mTitle" class="font-serif text-2xl font-medium text-[#1C1B18]"></h2>
+        </div>
+        <button onclick="closeModal('detailModal')" aria-label="Close" class="p-1 text-[#726E65] hover:text-[#1C1B18] text-xl leading-none">×</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-sm">
+        <div class="flex flex-wrap gap-1.5" id="mBadges"></div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#59564E]">Full License Text</h3>
+            <button onclick="copyFullText()" id="copyFullBtn" class="text-xs px-3 py-1 rounded border border-[#D4D0C5] bg-[#F6F5F0] hover:bg-[#EDEBE3] text-[#1C1B18] font-medium transition">Copy Full Text</button>
+          </div>
+          <pre id="mFullText" class="p-4 rounded-md bg-[#F2F0E8] border border-[#DFDCD3] text-xs font-mono text-[#1C1B18] whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub PR Modal -->
+  <div id="prModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1B18]/45 backdrop-blur-[2px] p-4">
+    <div class="w-full max-w-lg rounded-lg border border-[#D4D0C5] bg-[#FCFBF8] shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between p-6 border-b border-[#DFDCD3]">
+        <h2 class="font-serif text-xl font-medium text-[#1C1B18]">Submit a PR on GitHub</h2>
+        <button onclick="closeModal('prModal')" aria-label="Close" class="p-1 text-[#726E65] hover:text-[#1C1B18] text-xl leading-none">×</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-[#4A4841]">
+        <p>Anyone can add a missing or custom license by sending a pull request to the repository.</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-[13px]">
+          <li>Fork the <code class="font-mono text-xs bg-[#EDEBE3] px-1 py-0.5 rounded">OpenLicenses</code> repo on GitHub.</li>
+          <li>Add your entry to the <code class="font-mono text-xs bg-[#EDEBE3] px-1 py-0.5 rounded">LICENSES</code> array in <code class="font-mono text-xs bg-[#EDEBE3] px-1 py-0.5 rounded">index.html</code>.</li>
+          <li>Open a pull request with the official or custom license text.</li>
+        </ol>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-[#726E65]">JSON entry template</span>
+            <button onclick="copyPrTemplate()" id="copyPrBtn" class="text-xs underline underline-offset-2 text-[#1C1B18] hover:text-black">Copy</button>
+          </div>
+          <pre id="prTemplate" class="p-3.5 rounded-md bg-[#F2F0E8] border border-[#DFDCD3] text-xs font-mono text-[#1C1B18] overflow-x-auto">{
+  "name": "My Custom License",
+  "category": "Permissive",
+  "year": "2026",
+  "permissions": ["Commercial use", "Modification", "Distribution"],
+  "conditions": ["Copyright notice"],
+  "text": "Full license text goes here..."
+}</pre>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('prModal')" class="px-3.5 py-1.5 rounded-md border border-[#D4D0C5] text-[#4A4841] hover:bg-[#EDEBE3] text-xs font-medium">Close</button>
+          <a href="https://github.com" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-md bg-[#1C1B18] hover:bg-[#33312C] text-[#F6F5F0] text-xs font-medium">Open GitHub →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LICENSES = [
+      {
+        name: "MIT License", category: "Permissive", year: "1988",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["License and copyright notice"],
+        text: `MIT License\n\nCopyright (c) [year] [fullname]\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
+      },
+      {
+        name: "Apache License 2.0", category: "Permissive", year: "2004",
+        permissions: ["Commercial use", "Modification", "Distribution", "Patent use", "Private use"],
+        conditions: ["License and copyright notice", "State changes"],
+        text: `Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\n\n1. Definitions. "License" means the terms for use, reproduction, and distribution defined herein. "Licensor" means the copyright owner granting the License. "Work" means the work of authorship made available under the License. "Derivative Works" means any work based on the Work.\n\n2. Grant of Copyright License. Subject to the terms of this License, each Contributor grants You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works.\n\n3. Grant of Patent License. Each Contributor grants You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work. Patent litigation against any entity terminates this patent license.\n\n4. Redistribution. You may reproduce and distribute copies of the Work or Derivative Works provided You: (a) give recipients a copy of this License; (b) cause modified files to carry prominent notices stating You changed the files; (c) retain all copyright, patent, trademark, and attribution notices; and (d) include a readable copy of any NOTICE file.\n\n5. Submission of Contributions. Unless explicitly stated otherwise, any Contribution intentionally submitted for inclusion in the Work shall be under the terms of this License.\n\n6. Trademarks. This License does not grant permission to use trade names, trademarks, service marks, or product names of the Licensor.\n\n7. Disclaimer of Warranty. The Work is provided on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, express or implied.\n\n8. Limitation of Liability. In no event shall any Contributor be liable to You for damages arising out of this License or the use or inability to use the Work.`
+      },
+      {
+        name: "BSD 2-Clause License", category: "Permissive", year: "1999",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["License and copyright notice"],
+        text: `BSD 2-Clause License\n\nCopyright (c) [year] [fullname]\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`
+      },
+      {
+        name: "BSD 3-Clause License", category: "Permissive", year: "1999",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["License and copyright notice", "No endorsement"],
+        text: `BSD 3-Clause License\n\nCopyright (c) [year] [fullname]\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n\n3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`
+      },
+      {
+        name: "ISC License", category: "Permissive", year: "2003",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["License and copyright notice"],
+        text: `ISC License\n\nCopyright (c) [year] [fullname]\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
+      },
+      {
+        name: "zlib License", category: "Permissive", year: "1995",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["License and copyright notice", "State changes"],
+        text: `zlib License\n\nCopyright (c) [year] [fullname]\n\nThis software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software.\n\nPermission is granted to anyone to use this software for any purpose, including commercial applications, and to alter it and redistribute it freely, subject to the following restrictions:\n\n1. The origin of this software must not be misrepresented; you must not claim that you wrote the original software. If you use this software in a product, an acknowledgment in the product documentation would be appreciated but is not required.\n2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software.\n3. This notice may not be removed or altered from any source distribution.`
+      },
+      {
+        name: "GNU General Public License v3.0", category: "Copyleft", year: "2007",
+        permissions: ["Commercial use", "Modification", "Distribution", "Patent use", "Private use"],
+        conditions: ["Disclose source", "Same license", "State changes", "License and copyright notice"],
+        text: `GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n\nEveryone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.\n\nKey Operative Terms:\n1. Basic Permissions: All rights granted under this License are granted for the term of copyright on the Program, and are irrevocable provided the stated conditions are met. You may copy, run, and convey unmodified or modified versions.\n2. Conveying Source Code: You may convey verbatim copies of the Program's source code as you receive it, provided you conspicuously publish an appropriate copyright notice and keep intact all notices.\n3. Conveying Modified Source Versions (Copyleft): You may convey a work based on the Program provided the work carries prominent notices stating you modified it, releases the entire work as a whole under this same License (GPLv3), and displays appropriate legal notices.\n4. Non-Source Forms: You may convey object code provided you also convey the machine-readable Corresponding Source.\n5. Patents: Each contributor grants a non-exclusive, worldwide, royalty-free patent license to make, use, sell, and convey the contributor version.\n6. Termination: If you violate this License, your rights cease, subject to reinstatement provisions.\n7. Disclaimer of Warranty & Limitation of Liability: THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW. PROVIDED "AS IS".`
+      },
+      {
+        name: "GNU Affero General Public License v3.0", category: "Copyleft", year: "2007",
+        permissions: ["Commercial use", "Modification", "Distribution", "Patent use", "Private use"],
+        conditions: ["Disclose source", "Network use is distribution", "Same license", "State changes"],
+        text: `GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3, 19 November 2007\n\nEveryone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.\n\nKey Operative Terms:\nIncludes all operative terms of the GNU General Public License v3.0 (copying, modification, distribution under the same license, corresponding source disclosure, patent grant, and warranty disclaimer), PLUS Section 13:\n\n13. Remote Network Interaction; Use with the GNU General Public License:\nNotwithstanding any other provision of this License, if you modify the Program, your modified version must prominently offer all users interacting with it remotely through a computer network (if your version supports such interaction) an opportunity to receive the Corresponding Source of your version by providing access to the Corresponding Source from a network server at no charge, through some standard or customary means of facilitating copying of software.\n\nDisclaimer of Warranty: THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW. PROVIDED "AS IS".`
+      },
+      {
+        name: "GNU Lesser General Public License v3.0", category: "Copyleft", year: "2007",
+        permissions: ["Commercial use", "Modification", "Distribution", "Patent use", "Private use"],
+        conditions: ["Disclose source", "Same license (library)", "State changes"],
+        text: `GNU LESSER GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n\nThis version of the GNU Lesser General Public License incorporates the terms and conditions of version 3 of the GNU General Public License, supplemented by the additional permissions below:\n\n1. Exception to Section 3 of the GNU GPL: You may convey a covered work under sections 3 and 4 of this License without being bound by section 3 of the GNU GPL.\n2. Conveying Modified Versions: Changes to the Library itself must remain under LGPLv3 (or GPLv3 if you choose).\n3. Combined Works: You may convey a Combined Work (an application linking to the Library) under terms of your choice, provided those terms allow modification of the Library portions for the customer's own use, reverse engineering for debugging such modifications, and prominent notice that the Library is used.\n4. Libraries: You must give users a copy of the Library's Corresponding Source or allow dynamic relinking with a modified version of the Library.\n\nDisclaimer of Warranty: Provided "AS IS" without warranty of any kind.`
+      },
+      {
+        name: "GNU General Public License v2.0", category: "Copyleft", year: "1991",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["Disclose source", "Same license", "State changes"],
+        text: `GNU GENERAL PUBLIC LICENSE\nVersion 2, June 1991\n\nKey Operative Terms:\n1. You may copy and distribute verbatim copies of the Program's source code as you receive it, provided you conspicuously publish an appropriate copyright notice and disclaimer of warranty.\n2. You may modify your copy or copies of the Program and distribute such modifications provided you cause modified files to carry prominent notices of changes, and cause any distributed work containing the Program to be licensed as a whole at no charge to all third parties under the terms of this License (GPLv2).\n3. You may copy and distribute the Program in object code or executable form provided you accompany it with the complete corresponding machine-readable source code or a written offer valid for at least three years.\n4. You may not copy, modify, sublicense, or distribute the Program except as expressly provided under this License.\n5. NO WARRANTY: Because the program is licensed free of charge, there is no warranty for the program, to the extent permitted by applicable law. Provided "AS IS".`
+      },
+      {
+        name: "Mozilla Public License 2.0", category: "Copyleft", year: "2012",
+        permissions: ["Commercial use", "Modification", "Distribution", "Patent use", "Private use"],
+        conditions: ["Disclose source", "Same license (file)", "License and copyright notice"],
+        text: `Mozilla Public License Version 2.0\n\n1. Grants: Each Contributor grants You a world-wide, royalty-free, non-exclusive copyright and patent license to use, reproduce, make available, modify, display, perform, and distribute their Contributions.\n\n2. Distribution of Source Form (File-Level Copyleft): All distribution of Covered Software in Source Code Form, including any Modifications that You create, must be under the terms of this License. You must inform recipients that the Source Code Form of the Covered Software is governed by the terms of this License.\n\n3. Distribution of Executable Form: You may distribute Covered Software in Executable Form under different terms (including proprietary), provided You make the Source Code Form of the Covered Software available under this License.\n\n4. Larger Works: You may create and distribute a Larger Work by combining Covered Software with other code not governed by this License.\n\n5. Disclaimer of Warranty: Covered Software is provided under this License on an "as is" basis, without warranty of any kind.`
+      },
+      {
+        name: "Creative Commons Zero v1.0 Universal", category: "Public Domain", year: "2009",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["None"],
+        text: `CC0 1.0 Universal (Public Domain Dedication)\n\nStatement of Purpose: The person who associated a work with this deed has dedicated the work to the public domain by waiving all of his or her rights to the work worldwide under copyright law, including all related and neighboring rights, to the extent allowed by law.\n\nYou can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission.\n\nWaiver: To the greatest extent permitted by, but not in contravention of, applicable law, Affirmer hereby overtly, fully, permanently, irrevocably and unconditionally waives, abandons, and surrenders all of Affirmer's Copyright and Related Rights and associated claims and causes of action.\n\nPublic License Fallback: Should any part of the Waiver be judged legally invalid, Affirmer grants each affected person a royalty-free, non transferable, non sublicensable, non exclusive, irrevocable and unconditional license to exercise Affirmer's Copyright and Related Rights in the Work.\n\nLimitations: In no way are the patent or trademark rights of any person affected by CC0. Affirmer offers the Work as-is and makes no representations or warranties of any kind.`
+      },
+      {
+        name: "The Unlicense", category: "Public Domain", year: "2010",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["None"],
+        text: `This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or distribute this software, either in source code form or as a compiled binary, for any purpose, commercial or non-commercial, and by any means.\n\nIn jurisdictions that recognize copyright laws, the author or authors of this software dedicate any and all copyright interest in the software to the public domain. We make this dedication for the benefit of the public at large and to the detriment of our heirs and successors. We intend this dedication to be an overt act of relinquishment in perpetuity of all present and future rights to this software under copyright law.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
+      },
+      {
+        name: "WTFPL (Do What The F*ck You Want To Public License)", category: "Public Domain", year: "2004",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["None"],
+        text: `DO WHAT THE F*CK YOU WANT TO PUBLIC LICENSE\nVersion 2, December 2004\n\nCopyright (C) 2004 Sam Hocevar <sam@hocevar.net>\n\nEveryone is permitted to copy and distribute verbatim or modified copies of this license document, and changing it is allowed as long as the name is changed.\n\nDO WHAT THE F*CK YOU WANT TO PUBLIC LICENSE\nTERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION\n\n0. You just DO WHAT THE F*CK YOU WANT TO.`
+      },
+      {
+        name: "Creative Commons Attribution 4.0 International", category: "Creative Commons", year: "2013",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["Attribution", "Indicate changes"],
+        text: `Creative Commons Attribution 4.0 International Public License (CC BY 4.0)\n\nBy exercising the Licensed Rights, You accept and agree to be bound by the terms and conditions of this Public License.\n\nYou are free to:\n- Share: copy and redistribute the material in any medium or format for any purpose, even commercially.\n- Adapt: remix, transform, and build upon the material for any purpose, even commercially.\n\nUnder the following terms:\n- Attribution: You must give appropriate credit (name of creator, copyright notice, license notice, link to material), provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.\n- No additional restrictions: You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.\n\nDisclaimer of Warranties: Unless otherwise separately undertaken by the Licensor, the Licensed Material is offered AS-IS and AS-AVAILABLE without warranty of any kind.`
+      },
+      {
+        name: "Creative Commons Attribution-ShareAlike 4.0 International", category: "Creative Commons", year: "2013",
+        permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+        conditions: ["Attribution", "ShareAlike", "Indicate changes"],
+        text: `Creative Commons Attribution-ShareAlike 4.0 International Public License (CC BY-SA 4.0)\n\nBy exercising the Licensed Rights, You accept and agree to be bound by the terms and conditions of this Public License.\n\nYou are free to:\n- Share: copy and redistribute the material in any medium or format for any purpose, even commercially.\n- Adapt: remix, transform, and build upon the material for any purpose, even commercially.\n\nUnder the following terms:\n- Attribution: You must give appropriate credit, provide a link to the license, and indicate if changes were made.\n- ShareAlike: If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original.\n- No additional restrictions: You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.\n\nDisclaimer of Warranties: The Licensed Material is offered AS-IS and AS-AVAILABLE without warranty of any kind.`
+      }
+    ];
+
+    let activeCat = 'All';
+    const listEl = document.getElementById('licenseList');
+    const searchInput = document.getElementById('searchInput');
+    const emptyState = document.getElementById('emptyState');
+    const countEl = document.getElementById('licenseCount');
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = LICENSES.filter(l => {
+        const matchCat = activeCat === 'All' || l.category === activeCat;
+        const matchQ = !q || l.name.toLowerCase().includes(q) || l.category.toLowerCase().includes(q) || l.text.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+      filtered.forEach(l => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full text-left py-4 px-2 -mx-2 rounded-md hover:bg-[#ECE9DF] transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 group';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <span class="font-serif text-lg text-[#1C1B18] group-hover:underline underline-offset-4">${l.name}</span>
+              <span class="font-mono text-xs text-[#726E65]">${l.year}</span>
+            </div>
+            <p class="text-xs text-[#59564E] mt-1">${l.permissions.slice(0, 3).join(' · ')}</p>
+          </div>
+          <span class="shrink-0 text-xs px-2.5 py-0.5 rounded bg-[#EAE7DE] text-[#3B3934] font-medium self-start sm:self-center">${l.category}</span>
+        `;
+        row.addEventListener('click', () => openDetail(l));
+        listEl.appendChild(row);
+      });
+    }
+
+    function openDetail(l) {
+      document.getElementById('mCat').textContent = l.category;
+      document.getElementById('mYear').textContent = l.year;
+      document.getElementById('mTitle').textContent = l.name;
+      const permsHtml = l.permissions.map(p => `<span class="text-[11px] px-2 py-0.5 rounded bg-[#E4EDE5] text-[#21472A] font-medium">${p}</span>`).join('');
+      const condsHtml = l.conditions.map(c => `<span class="text-[11px] px-2 py-0.5 rounded bg-[#F0E9D8] text-[#614510] font-medium">${c}</span>`).join('');
+      document.getElementById('mBadges').innerHTML = permsHtml + condsHtml;
+      document.getElementById('mFullText').textContent = l.text;
+      document.getElementById('copyFullBtn').textContent = 'Copy Full Text';
+      const m = document.getElementById('detailModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function openPrModal() {
+      document.getElementById('copyPrBtn').textContent = 'Copy';
+      const m = document.getElementById('prModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function copyText(text, btnId) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById(btnId).textContent = 'Copied!';
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyFullText() { copyText(document.getElementById('mFullText').textContent, 'copyFullBtn'); }
+    function copyPrTemplate() { copyText(document.getElementById('prTemplate').textContent, 'copyPrBtn'); }
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#59564E] hover:bg-[#EAE7DE] transition';
+        });
+        btn.className = 'cat-btn px-3 py-1.5 rounded-md text-xs font-medium bg-[#1C1B18] text-[#F6F5F0] transition';
+        render();
+      });
+    });
+
+    searchInput.addEventListener('input', render);
+    ['detailModal', 'prModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) closeModal(id); });
+    });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('detailModal'); closeModal('prModal'); } });
+    render();
+  </script>
+</body>
+</html>
